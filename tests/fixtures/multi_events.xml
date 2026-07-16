@@ -1,0 +1,131 @@
+<Events xmlns="http://schemas.microsoft.com/win/2004/08/events/event">
+  <Event>
+    <System>
+      <Provider Name="Microsoft-Windows-Sysmon" Guid="{5770385f-c22a-43e0-bf4c-06f5698ffbd9}"/>
+      <EventID>1</EventID>
+      <Version>5</Version>
+      <Level>4</Level>
+      <Task>1</Task>
+      <Opcode>0</Opcode>
+      <Keywords>0x8000000000000000</Keywords>
+      <TimeCreated SystemTime="2024-05-10T09:12:03.114400100Z"/>
+      <EventRecordID>55001</EventRecordID>
+      <Correlation/>
+      <Execution ProcessID="1044" ThreadID="1120"/>
+      <Channel>Microsoft-Windows-Sysmon/Operational</Channel>
+      <Computer>WIN-ENDPOINT02.corp.local</Computer>
+      <Security UserID="S-1-5-18"/>
+    </System>
+    <EventData>
+      <Data Name="RuleName">-</Data>
+      <Data Name="UtcTime">2024-05-10 09:12:03.114</Data>
+      <Data Name="ProcessGuid">{10000000-0000-0000-0000-000000000001}</Data>
+      <Data Name="ProcessId">5001</Data>
+      <Data Name="Image">C:\Windows\System32\cmd.exe</Data>
+      <Data Name="FileVersion">10.0.19041.1</Data>
+      <Data Name="Description">Windows Command Processor</Data>
+      <Data Name="Product">Microsoft Windows Operating System</Data>
+      <Data Name="Company">Microsoft Corporation</Data>
+      <Data Name="OriginalFileName">Cmd.Exe</Data>
+      <Data Name="CommandLine">cmd.exe /c dir C:\Users</Data>
+      <Data Name="CurrentDirectory">C:\Users\agarcia\</Data>
+      <Data Name="User">CORP\agarcia</Data>
+      <Data Name="LogonGuid">{20000000-0000-0000-0000-000000000001}</Data>
+      <Data Name="LogonId">0x912a01</Data>
+      <Data Name="TerminalSessionId">1</Data>
+      <Data Name="IntegrityLevel">Medium</Data>
+      <Data Name="Hashes">MD5=0A1B2C3D4E5F60718293A4B5C6D7E8F,SHA256=0011223344556677889900112233445566778899001122334455667788990A</Data>
+      <Data Name="ParentProcessGuid">{30000000-0000-0000-0000-000000000001}</Data>
+      <Data Name="ParentProcessId">4400</Data>
+      <Data Name="ParentImage">C:\Windows\explorer.exe</Data>
+      <Data Name="ParentCommandLine">C:\Windows\Explorer.EXE</Data>
+      <Data Name="ParentUser">CORP\agarcia</Data>
+    </EventData>
+  </Event>
+  <Event>
+    <System>
+      <Provider Name="Microsoft-Windows-Sysmon" Guid="{5770385f-c22a-43e0-bf4c-06f5698ffbd9}"/>
+      <EventID>1</EventID>
+      <Version>5</Version>
+      <Level>4</Level>
+      <Task>1</Task>
+      <Opcode>0</Opcode>
+      <Keywords>0x8000000000000000</Keywords>
+      <TimeCreated SystemTime="2024-05-10T09:14:47.902200500Z"/>
+      <EventRecordID>55002</EventRecordID>
+      <Correlation/>
+      <Execution ProcessID="1044" ThreadID="1120"/>
+      <Channel>Microsoft-Windows-Sysmon/Operational</Channel>
+      <Computer>WIN-ENDPOINT02.corp.local</Computer>
+      <Security UserID="S-1-5-18"/>
+    </System>
+    <EventData>
+      <Data Name="RuleName">technique_id=T1059,technique_name=Command and Scripting Interpreter</Data>
+      <Data Name="UtcTime">2024-05-10 09:14:47.902</Data>
+      <Data Name="ProcessGuid">{10000000-0000-0000-0000-000000000002}</Data>
+      <Data Name="ProcessId">5002</Data>
+      <Data Name="Image">C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe</Data>
+      <Data Name="FileVersion">10.0.19041.1 (WinBuild.160101.0800)</Data>
+      <Data Name="Description">Windows PowerShell</Data>
+      <Data Name="Product">Microsoft Windows Operating System</Data>
+      <Data Name="Company">Microsoft Corporation</Data>
+      <Data Name="OriginalFileName">PowerShell.EXE</Data>
+      <Data Name="CommandLine">powershell.exe -Command Get-Process</Data>
+      <Data Name="CurrentDirectory">C:\Users\agarcia\</Data>
+      <Data Name="User">CORP\agarcia</Data>
+      <Data Name="LogonGuid">{20000000-0000-0000-0000-000000000001}</Data>
+      <Data Name="LogonId">0x912a01</Data>
+      <Data Name="TerminalSessionId">1</Data>
+      <Data Name="IntegrityLevel">Medium</Data>
+      <Data Name="Hashes">MD5=1B2C3D4E5F60718293A4B5C6D7E8F0A,SHA256=112233445566778899001122334455667788990011223344556677889900AB</Data>
+      <Data Name="ParentProcessGuid">{10000000-0000-0000-0000-000000000001}</Data>
+      <Data Name="ParentProcessId">5001</Data>
+      <Data Name="ParentImage">C:\Windows\System32\cmd.exe</Data>
+      <Data Name="ParentCommandLine">cmd.exe /c dir C:\Users</Data>
+      <Data Name="ParentUser">CORP\agarcia</Data>
+    </EventData>
+  </Event>
+  <Event>
+    <System>
+      <Provider Name="Microsoft-Windows-Sysmon" Guid="{5770385f-c22a-43e0-bf4c-06f5698ffbd9}"/>
+      <EventID>1</EventID>
+      <Version>5</Version>
+      <Level>4</Level>
+      <Task>1</Task>
+      <Opcode>0</Opcode>
+      <Keywords>0x8000000000000000</Keywords>
+      <TimeCreated SystemTime="2024-05-10T09:20:11.550700800Z"/>
+      <EventRecordID>55003</EventRecordID>
+      <Correlation/>
+      <Execution ProcessID="1044" ThreadID="1120"/>
+      <Channel>Microsoft-Windows-Sysmon/Operational</Channel>
+      <Computer>WIN-ENDPOINT03.corp.local</Computer>
+      <Security UserID="S-1-5-21"/>
+    </System>
+    <EventData>
+      <Data Name="RuleName">-</Data>
+      <Data Name="UtcTime">2024-05-10 09:20:11.550</Data>
+      <Data Name="ProcessGuid">{10000000-0000-0000-0000-000000000003}</Data>
+      <Data Name="ProcessId">5003</Data>
+      <Data Name="Image">C:\Program Files\Internet Explorer\iexplore.exe</Data>
+      <Data Name="FileVersion">11.0.19041.1</Data>
+      <Data Name="Description">Internet Explorer</Data>
+      <Data Name="Product">Internet Explorer</Data>
+      <Data Name="Company">Microsoft Corporation</Data>
+      <Data Name="OriginalFileName">IEXPLORE.EXE</Data>
+      <Data Name="CommandLine">"C:\Program Files\Internet Explorer\iexplore.exe" -Embedding</Data>
+      <Data Name="CurrentDirectory">C:\Windows\system32\</Data>
+      <Data Name="User">CORP\rwhite</Data>
+      <Data Name="LogonGuid">{20000000-0000-0000-0000-000000000002}</Data>
+      <Data Name="LogonId">0xa1203b</Data>
+      <Data Name="TerminalSessionId">1</Data>
+      <Data Name="IntegrityLevel">Low</Data>
+      <Data Name="Hashes">MD5=2C3D4E5F60718293A4B5C6D7E8F0A1B,SHA256=223344556677889900112233445566778899001122334455667788990ABC01</Data>
+      <Data Name="ParentProcessGuid">{30000000-0000-0000-0000-000000000002}</Data>
+      <Data Name="ParentProcessId">4800</Data>
+      <Data Name="ParentImage">C:\Windows\explorer.exe</Data>
+      <Data Name="ParentCommandLine">C:\Windows\Explorer.EXE</Data>
+      <Data Name="ParentUser">CORP\rwhite</Data>
+    </EventData>
+  </Event>
+</Events>
