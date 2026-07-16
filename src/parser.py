@@ -1,8 +1,11 @@
 """Parse Sysmon Event ID 1 (Process Creation) events from XML into JSON."""
 
 import argparse
+import csv
+import io
 import json
 import xml.etree.ElementTree as ET
+from collections import Counter
 from typing import List, Optional
 
 try:
@@ -13,6 +16,19 @@ except ImportError:
 NAMESPACE = {"ns": "http://schemas.microsoft.com/win/2004/08/events/event"}
 
 VALID_INTEGRITY_LEVELS = ["Low", "Medium", "High", "System"]
+
+FIELD_TO_SYSMON_NAME = {
+    "event_id": "EventID",
+    "utc_time": "UtcTime",
+    "image": "Image",
+    "command_line": "CommandLine",
+    "user": "User",
+    "integrity_level": "IntegrityLevel",
+    "parent_image": "ParentImage",
+    "parent_command_line": "ParentCommandLine",
+    "computer": "Computer",
+    "hashes": "Hashes",
+}
 
 
 def _find_data_value(event_data: ET.Element, name: str) -> Optional[str]:
@@ -80,6 +96,44 @@ def filter_events(
     return events
 
 
+def format_json(events: List[ProcessCreationEvent]) -> str:
+    """Render events as an indented JSON array (always an array, even for zero or one event)."""
+    return json.dumps([event.model_dump() for event in events], indent=2)
+
+
+def format_jsonl(events: List[ProcessCreationEvent]) -> str:
+    """Render events as newline-delimited JSON (one compact object per line, no indentation)."""
+    return "\n".join(json.dumps(event.model_dump()) for event in events)
+
+
+def format_csv(events: List[ProcessCreationEvent]) -> str:
+    """Render events as CSV with a Sysmon-style header row (EventID, UtcTime, ...)."""
+    fieldnames = list(ProcessCreationEvent.model_fields.keys())
+    buffer = io.StringIO()
+    writer = csv.writer(buffer, lineterminator="\n")
+    writer.writerow(FIELD_TO_SYSMON_NAME[name] for name in fieldnames)
+    for event in events:
+        data = event.model_dump()
+        writer.writerow(data[name] for name in fieldnames)
+    return buffer.getvalue().rstrip("\n")
+
+
+def compute_stats(events: List[ProcessCreationEvent]) -> dict:
+    """Compute summary statistics (counts, unique processes/users, IntegrityLevel breakdown) over events."""
+    integrity_counts = Counter(e.integrity_level for e in events if e.integrity_level is not None)
+    breakdown = {
+        level: integrity_counts[level]
+        for level in VALID_INTEGRITY_LEVELS
+        if integrity_counts[level] > 0
+    }
+    return {
+        "total_events": len(events),
+        "unique_processes": len({e.image for e in events if e.image is not None}),
+        "unique_users": len({e.user for e in events if e.user is not None}),
+        "events_by_integrity_level": breakdown,
+    }
+
+
 def _integrity_level_type(value: str) -> str:
     """Argparse type that case-insensitively validates an IntegrityLevel, returning its canonical casing."""
     match = next((level for level in VALID_INTEGRITY_LEVELS if level.lower() == value.lower()), None)
@@ -108,6 +162,19 @@ def main() -> None:
         type=_integrity_level_type,
         help=f"Filter to events with this exact IntegrityLevel (case-insensitive; one of {', '.join(VALID_INTEGRITY_LEVELS)})",
     )
+    arg_parser.add_argument(
+        "--format",
+        choices=["json", "jsonl", "csv"],
+        default="json",
+        help="Output format for events: json (indented array), jsonl (one compact object per line), "
+        "or csv (default: json)",
+    )
+    arg_parser.add_argument(
+        "--stats",
+        action="store_true",
+        help="Print summary statistics for the filtered events instead of the events themselves "
+        "(ignores --format)",
+    )
     args = arg_parser.parse_args()
 
     events = filter_events(
@@ -116,9 +183,13 @@ def main() -> None:
         user=args.user,
         integrity_level=args.integrity_level,
     )
-    output_events = [event.model_dump() for event in events]
-    output = output_events[0] if len(output_events) == 1 else output_events
-    print(json.dumps(output, indent=2))
+
+    if args.stats:
+        print(json.dumps(compute_stats(events), indent=2))
+        return
+
+    formatters = {"json": format_json, "jsonl": format_jsonl, "csv": format_csv}
+    print(formatters[args.format](events))
 
 
 if __name__ == "__main__":

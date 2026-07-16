@@ -10,13 +10,19 @@ A Python CLI tool that extracts Sysmon Event ID 1 (Process Creation) events from
 
 - **XML parsing** — reads a Sysmon XML export (one or more `<Event>` elements under an `<Events>` root, or a single bare `<Event>`), filters to Event ID 1 only, and validates each event through a Pydantic model.
 - **Multi-event support** — a file can contain any number of Event ID 1 events; non-Event-ID-1 events (e.g. network connections, EventID 3) are silently skipped.
-- **JSON output** — a single JSON object when exactly one event matches, or a JSON array when zero or multiple events match.
 - **Filtering** — results can be narrowed by:
   - `--image-contains` — substring match against `Image`
   - `--user` — exact match against `User`
   - `--integrity-level` — exact match against `IntegrityLevel`, restricted to `Low`, `Medium`, `High`, `System`
   
   All three can be combined (AND logic), and all matching is case-insensitive.
+- **Output formats** (`--format`) — `json` (default, a JSON array — **always an array, even for a
+  single event**, a breaking change from earlier versions that printed a bare object for exactly one
+  match), `jsonl` (one compact JSON object per line, for streaming/piping), and `csv` (header row using
+  Sysmon's original field names — `EventID`, `UtcTime`, etc.).
+- **Stats** (`--stats`) — prints summary statistics over the filtered event set instead of the events
+  themselves: total events, unique processes, unique users, and an IntegrityLevel breakdown ordered
+  `Low → Medium → High → System`. Always JSON, regardless of `--format`.
 
 ## How to use it
 
@@ -42,6 +48,15 @@ python src/parser.py samples/multi_events.xml --user "CORP\agarcia" --image-cont
 # Invalid --integrity-level values are rejected before the file is even parsed
 python src/parser.py samples/multi_events.xml --integrity-level Critical
 # -> error: argument --integrity-level: invalid choice: 'Critical' (choose from Low, Medium, High, System)
+
+# Newline-delimited JSON, for streaming/piping
+python src/parser.py samples/multi_events.xml --format jsonl
+
+# CSV with Sysmon-style headers
+python src/parser.py samples/multi_events.xml --format csv
+
+# Summary statistics instead of events (always JSON, ignores --format)
+python src/parser.py samples/multi_events.xml --stats
 ```
 
 Run the test suite:
@@ -58,6 +73,10 @@ python -m pytest -v
   - `parse_file(path)` loads the whole document and maps `parse_event` over every `<Event>`, dropping the `None`s.
   - `filter_events(events, image_contains=None, user=None, integrity_level=None)` applies the three optional filters as a plain Python list comprehension chain — no external filtering library, since the criteria are simple substring/equality checks. Each filter step is skipped entirely (not applied as a no-op) when its argument is `None`, and events with a `None` value for the relevant field never match a filter.
   - `_integrity_level_type(value)` is a custom `argparse` `type=` function rather than `choices=[...]`, because `choices` compares case-sensitively and we wanted `--integrity-level low` to work and normalize to `Low`. It raises `argparse.ArgumentTypeError` on an unrecognized value, which makes argparse reject the input **before** `parse_file` ever runs — fast, clear failure instead of a silent empty result.
+  - `format_json`/`format_jsonl`/`format_csv` each take a filtered event list and return output text (no trailing newline); `compute_stats` returns a summary dict. `main()` just dispatches to one of these — it holds no formatting logic itself.
+  - `--format` uses plain `choices=` (unlike `--integrity-level`) since its values are an internal CLI vocabulary, not case-varying data from Sysmon XML.
+  - `format_csv` uses the stdlib `csv` module (not manual string joining) so embedded commas/quotes in fields like `CommandLine` are escaped correctly; headers come from a `FIELD_TO_SYSMON_NAME` mapping (PascalCase) rather than the snake_case model field names, for compatibility with existing Sysmon tooling.
+  - `compute_stats` excludes `None` values from `unique_processes`/`unique_users`/`events_by_integrity_level` (though such events still count toward `total_events`), and orders the IntegrityLevel breakdown by canonical severity (`Low → Medium → High → System`), omitting levels with zero matches rather than showing them as `0`.
   - **`xml.etree.ElementTree`** (stdlib) is used for XML parsing rather than a third-party library (e.g. `lxml`) — Sysmon exports are well-formed, standard-library parsing is sufficient, and it avoids adding a dependency.
   - **Namespace handling**: Sysmon/Windows Event Log XML declares the namespace `http://schemas.microsoft.com/win/2004/08/events/event`. All element lookups go through the single `NAMESPACE` dict so the namespace URI isn't repeated throughout the code.
   - **Case-insensitivity**: implemented with `.lower()` comparisons rather than `re.IGNORECASE`, since all three filters are plain substring/equality checks, not regex.
@@ -74,7 +93,7 @@ No formal spec exists yet for further numbered sections (e.g. "2.7", "2.8") — 
 
 - **Real Sysmon input**: everything has been tested against hand-crafted fixtures/samples. Validate against actual Sysmon exports (e.g. from `wevtutil epl` or Event Viewer's "Save Filtered Log As XML"), which may include quirks (e.g. multiple `RuleName` formats, missing fields, different root element shapes) not yet covered.
 - **Additional filters**: e.g. time-range filtering on `UtcTime`, `ParentImage` substring matching, `Hashes` lookup.
-- **Output options**: e.g. writing to a file (`--output`) instead of only stdout, or a `--pretty`/compact toggle (currently always indented).
+- **Output-to-file**: `--output <path>` to write to a file instead of only stdout (currently every format is print-to-stdout only).
 - **Error handling at the CLI boundary**: currently a malformed XML file or missing file will raise an unhandled `xml.etree.ElementTree.ParseError` / `FileNotFoundError` with a raw Python traceback rather than a clean CLI error message.
 - **Packaging**: `pyproject.toml` currently only declares dependencies; there's no `[project.scripts]` entry point, so the tool is only run via `python src/parser.py`, not as an installed command.
 
