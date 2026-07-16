@@ -1,0 +1,13 @@
+[project]
+name = "sysmon-parser"
+version = "0.1.0"
+description = "Extract Sysmon Event ID 1 (Process Creation) events from XML as JSON"
+requires-python = ">=3.10"
+dependencies = [
+    "pydantic>=2.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+]
