@@ -45,3 +45,12 @@ JSON — a single object when one event is parsed, an array when multiple events
 - `tests/test_parser.py` — exercises `parse_file` against `tests/fixtures/sample_events.xml`, a fixture containing one Event ID 1 event and one Event ID 3 (network connection) event, to check both field extraction and event-ID filtering.
 - `samples/` — real-shaped sample Sysmon XML for manual/CLI testing (as opposed to the pytest fixtures under `tests/fixtures/`).
 - A root-level `conftest.py` (empty) exists so pytest adds the project root to `sys.path`, making the `src` package importable from tests without installing the project.
+
+## Architectural Decisions
+
+- **XML parsing** uses the stdlib `xml.etree.ElementTree` rather than a third-party library (e.g. `lxml`) — Sysmon exports are well-formed, and this avoids adding a dependency.
+- **Pydantic models** (`ProcessCreationEvent`) validate every parsed event's fields rather than passing around raw dicts.
+- **JSON output format**: a single JSON object when exactly one event matches, a JSON array when zero or multiple events match.
+- **Filtering** (`filter_events` in `src/parser.py`) is case-insensitive across all criteria and combines multiple filters with AND logic (narrowing, not OR) — there's no "match any" mode.
+- **IntegrityLevel validation** happens at argparse startup via a custom `type=` function (`_integrity_level_type`), not `choices=` (which is case-sensitive). An invalid `--integrity-level` value is rejected before the file is parsed, rather than silently producing zero results.
+- **Current limitation**: the whole XML file is parsed into memory at once (`ET.parse`, not a streaming/iterparse approach). Acceptable for typical Sysmon export sizes; would need revisiting for very large files.
